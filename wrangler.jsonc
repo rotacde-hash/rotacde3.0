@@ -7,7 +7,22 @@
   },
   "assets": {
     "directory": ".",
-    "exclude": [".git", "*.sql", "*.ps1", "pagerule_payload.json"]
+    "exclude": [
+      "rotacde3.0",
+      ".git",
+      ".neon",
+      ".env*",
+      "node_modules",
+      "dist",
+      "src",
+      "scripts",
+      "db",
+      "neon.ts",
+      "tsconfig.json",
+      "*.sql",
+      "*.ps1",
+      "pagerule_payload.json"
+    ]
   },
   "compatibility_flags": [
     "nodejs_compat"
