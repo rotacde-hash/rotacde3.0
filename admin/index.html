@@ -68,27 +68,13 @@
             <div id="login-error-msg" class="login-error"></div>
             
             <form id="login-form" class="login-form">
-                <div class="form-group" id="name-group" style="display: none;">
-                    <label for="login-name">Nome completo</label>
-                    <input type="text" id="login-name" class="form-control" placeholder="Seu nome">
-                </div>
-
-                <div class="form-group" id="email-group" style="display: flex;">
-                    <label for="login-email">E-mail (Neon Auth)</label>
-                    <input type="email" id="login-email" class="form-control" placeholder="admin@rotacdetransfer.com.br" required>
-                </div>
-                
                 <div class="form-group">
-                    <label for="login-password" id="password-label">Senha</label>
-                    <input type="password" id="login-password" class="form-control" placeholder="Digite sua senha..." minlength="8" required>
+                    <label for="login-password" id="password-label">Senha de Acesso</label>
+                    <input type="password" id="login-password" class="form-control" placeholder="Digite a senha..." required>
                 </div>
                 
                 <button type="submit" id="login-submit-btn" class="btn btn-primary" style="justify-content: center; width: 100%; margin-top: 10px;">
                     Entrar no Painel
-                </button>
-
-                <button type="button" id="toggle-auth-mode" class="btn" style="justify-content: center; width: 100%; margin-top: 8px; background: transparent; color: var(--text-muted, #94a3b8); font-size: 13px; border: 1px solid rgba(255,255,255,0.12);">
-                    Primeiro acesso? Criar conta (Neon Auth)
                 </button>
             </form>
         </div>
@@ -108,45 +94,26 @@
     
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const nameGroup = document.getElementById('name-group');
-            const nameInput = document.getElementById('login-name');
             const form = document.getElementById('login-form');
             const submitBtn = document.getElementById('login-submit-btn');
-            const toggleBtn = document.getElementById('toggle-auth-mode');
             const errorMsg = document.getElementById('login-error-msg');
-            let isSignUp = false;
-
-            toggleBtn.addEventListener('click', () => {
-                isSignUp = !isSignUp;
-                errorMsg.style.display = 'none';
-                nameGroup.style.display = isSignUp ? 'flex' : 'none';
-                nameInput.required = isSignUp;
-                submitBtn.innerText = isSignUp ? 'Criar Conta e Entrar' : 'Entrar no Painel';
-                toggleBtn.innerText = isSignUp
-                    ? 'Já tem conta? Fazer login'
-                    : 'Primeiro acesso? Criar conta (Neon Auth)';
-            });
             
             form.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 errorMsg.style.display = 'none';
                 submitBtn.disabled = true;
                 const prevText = submitBtn.innerText;
-                submitBtn.innerText = isSignUp ? 'Criando conta...' : 'Entrando...';
+                submitBtn.innerText = 'Entrando...';
                 
-                const email = document.getElementById('login-email').value.trim();
                 const password = document.getElementById('login-password').value;
-                const name = nameInput.value.trim();
                 
                 try {
-                    const success = isSignUp
-                        ? await signUpAdmin(email, password, name)
-                        : await login(password, email);
+                    const success = await login(password);
                     if (success) {
                         window.location.href = 'dashboard.html';
                     }
                 } catch (err) {
-                    errorMsg.innerText = err.message || 'Falha na autenticação.';
+                    errorMsg.innerText = err.message || 'Senha de acesso incorreta.';
                     errorMsg.style.display = 'block';
                 } finally {
                     submitBtn.disabled = false;
