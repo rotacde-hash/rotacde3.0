@@ -791,6 +791,7 @@ section {
     font-weight: 700;
     color: var(--primary-dark);
     font-family: 'Outfit', sans-serif;
+    white-space: nowrap;
 }
 
 .btn-table-cta {
@@ -839,7 +840,7 @@ section {
     background-color: var(--bg-white);
     border-radius: var(--border-radius-md);
     padding: 40px;
-    max-width: 560px;
+    max-width: 720px;
     width: 100%;
     max-height: 90vh;
     overflow-y: auto;
@@ -879,16 +880,56 @@ section {
     gap: 16px;
 }
 
-.admin-price-row {
+.admin-price-header {
     display: grid;
-    grid-template-columns: 1fr 100px;
+    grid-template-columns: 1fr 120px 120px;
     gap: 12px;
     align-items: center;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    letter-spacing: 0.4px;
 }
 
-.admin-price-row label {
+.admin-price-header span:nth-child(2),
+.admin-price-header span:nth-child(3) {
+    text-align: center;
+}
+
+.admin-price-row {
+    display: grid;
+    grid-template-columns: 1fr 120px 120px;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 0;
+}
+
+.admin-price-row label.admin-route-label {
     font-size: 14px;
     font-weight: 500;
+    margin-bottom: 0;
+}
+
+.admin-price-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.admin-price-field-label {
+    display: none;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+}
+
+.admin-price-row input[type="number"] {
+    text-align: center;
+    padding: 10px 8px;
 }
 
 .modal-buttons {
@@ -1388,6 +1429,29 @@ section {
         right: 20px;
         width: 54px;
         height: 54px;
+    }
+
+    .admin-modal-content {
+        padding: 24px;
+    }
+
+    .admin-price-header {
+        display: none;
+    }
+
+    .admin-price-row {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px 12px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .admin-price-row label.admin-route-label {
+        grid-column: 1 / -1;
+    }
+
+    .admin-price-field-label {
+        display: block;
     }
 }
 

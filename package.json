@@ -1,0 +1,29 @@
+{
+  "name": "rota-cde-transfer",
+  "version": "3.1.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc --noEmit && node scripts/build.mjs",
+    "start": "node dist/server.mjs",
+    "dev": "npm run build && node dist/server.mjs",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "migrate:supabase": "tsx scripts/migrate-from-supabase.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "@neon/auth": "^0.8.2",
+    "@neon/config": "^1.14.16",
+    "@neon/env": "^2.1.19",
+    "dotenv": "^18.0.10",
+    "hono": "^4.13.23",
+    "jose": "^6.2.19",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

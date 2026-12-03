@@ -8,15 +8,15 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- State & Default Data ---
     const DEFAULT_PHONE = "595973953874";
     const DEFAULT_PRICES = [
-        { id: "foz_cde",    name: "Foz Centro / Hotel / Airbnb ⇄ Ciudad del Este", desc: "Transfer privativo (ida ou volta)",          price: 150 },
-        { id: "igu_cde",    name: "Aeroporto IGU ⇄ Ciudad del Este",                desc: "Recepção no desembarque (ida ou volta)",    price: 180 },
-        { id: "rod_cde",    name: "Rodoviária Foz ⇄ Ciudad del Este",              desc: "Recepção na plataforma (ida ou volta)",      price: 160 },
-        { id: "compras_4h", name: "Compras no Paraguai (Até 4 Horas)",             desc: "Ida, espera de 4h e retorno inclusos",       price: 280 },
-        { id: "compras_6h", name: "Compras no Paraguai (Até 6 Horas)",             desc: "Ida, espera de 6h e retorno inclusos",       price: 350 },
-        { id: "assuncao",   name: "Foz do Iguaçu ⇄ Assunção (Asunción)",          desc: "Transfer longa distância (aprox. 6h de viagem)", price: 0 },
-        { id: "santa_rita", name: "Foz do Iguaçu ⇄ Santa Rita",                   desc: "Transfer longa distância",                   price: 0 },
-        { id: "encarnacao", name: "Foz do Iguaçu ⇄ Encarnação (Encarnación)",    desc: "Transfer longa distância",                   price: 0 },
-        { id: "personalizado", name: "Transfer Personalizado / Outras Rotas",      desc: "Rotas especiais e destinos sob consulta",    price: 0 }
+        { id: "foz_cde",    name: "Foz Centro / Hotel / Airbnb ⇄ Ciudad del Este", desc: "Transfer privativo (ida ou volta)",          price: 150, priceAbove3: 240 },
+        { id: "igu_cde",    name: "Aeroporto IGU ⇄ Ciudad del Este",                desc: "Recepção no desembarque (ida ou volta)",    price: 180, priceAbove3: 290 },
+        { id: "rod_cde",    name: "Rodoviária Foz ⇄ Ciudad del Este",              desc: "Recepção na plataforma (ida ou volta)",      price: 160, priceAbove3: 260 },
+        { id: "compras_4h", name: "Compras no Paraguai (Até 4 Horas)",             desc: "Ida, espera de 4h e retorno inclusos",       price: 280, priceAbove3: 450 },
+        { id: "compras_6h", name: "Compras no Paraguai (Até 6 Horas)",             desc: "Ida, espera de 6h e retorno inclusos",       price: 350, priceAbove3: 560 },
+        { id: "assuncao",   name: "Foz do Iguaçu ⇄ Assunção (Asunción)",          desc: "Transfer longa distância (aprox. 6h de viagem)", price: 0, priceAbove3: 0 },
+        { id: "santa_rita", name: "Foz do Iguaçu ⇄ Santa Rita",                   desc: "Transfer longa distância",                   price: 0, priceAbove3: 0 },
+        { id: "encarnacao", name: "Foz do Iguaçu ⇄ Encarnação (Encarnación)",    desc: "Transfer longa distância",                   price: 0, priceAbove3: 0 },
+        { id: "personalizado", name: "Transfer Personalizado / Outras Rotas",      desc: "Rotas especiais e destinos sob consulta",    price: 0, priceAbove3: 0 }
     ];
 
     let currentPhone = localStorage.getItem('rota_cde_phone') || DEFAULT_PHONE;
@@ -26,20 +26,34 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
         const storedPrices = localStorage.getItem('rota_cde_prices');
         if (storedPrices) {
-            prices = JSON.parse(storedPrices);
+            const parsed = JSON.parse(storedPrices);
             // Sync in case we added new price items in code or IDs changed
-            const storedIds = prices.map(p => p.id).join(',');
+            const storedIds = parsed.map(p => p.id).join(',');
             const defaultIds = DEFAULT_PRICES.map(p => p.id).join(',');
             if (storedIds !== defaultIds) {
-                prices = DEFAULT_PRICES;
+                prices = DEFAULT_PRICES.map(p => ({ ...p }));
                 localStorage.setItem('rota_cde_prices', JSON.stringify(prices));
+            } else {
+                let migrated = false;
+                prices = parsed.map((p, idx) => {
+                    if (typeof p.priceAbove3 !== 'number' || Number.isNaN(p.priceAbove3)) {
+                        migrated = true;
+                        const def = DEFAULT_PRICES[idx];
+                        const fallbackAbove3 = def ? def.priceAbove3 : (p.price > 0 ? Math.round(p.price * 1.6) : 0);
+                        return { ...p, priceAbove3: fallbackAbove3 };
+                    }
+                    return p;
+                });
+                if (migrated) {
+                    localStorage.setItem('rota_cde_prices', JSON.stringify(prices));
+                }
             }
         } else {
-            prices = DEFAULT_PRICES;
+            prices = DEFAULT_PRICES.map(p => ({ ...p }));
             localStorage.setItem('rota_cde_prices', JSON.stringify(prices));
         }
     } catch (e) {
-        prices = DEFAULT_PRICES;
+        prices = DEFAULT_PRICES.map(p => ({ ...p }));
     }
 
     // --- UI Selectors ---
@@ -60,6 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const adminModalClose = document.getElementById('adminModalClose');
     const adminAuthSection = document.getElementById('adminAuthSection');
     const adminEditSection = document.getElementById('adminEditSection');
+    const adminEmailInput = document.getElementById('adminEmail');
     const adminPasswordInput = document.getElementById('adminPassword');
     const btnAdminAuth = document.getElementById('btnAdminAuth');
     const authErrorMsg = document.getElementById('authErrorMsg');
@@ -160,6 +175,8 @@ document.addEventListener('DOMContentLoaded', () => {
             th_route: "Origem / Destino",
             th_details: "Serviço / Detalhes",
             th_val: "Valor Estimado",
+            th_val_up_to_3: "Até 3 Pass.",
+            th_val_above_3: "4 a 6 Pass.",
             th_action: "Ação",
             pricing_footer_text: "💡 Precisa de outra rota? Solicite um orçamento personalizado no simulador do topo ou converse conosco diretamente.",
             testimonials_tagline: "Depoimentos",
@@ -287,6 +304,8 @@ document.addEventListener('DOMContentLoaded', () => {
             th_route: "Origen / Destino",
             th_details: "Servicio / Detalles",
             th_val: "Valor Estimado",
+            th_val_up_to_3: "Hasta 3 Pas.",
+            th_val_above_3: "4 a 6 Pas.",
             th_action: "Acción",
             pricing_footer_text: "💡 ¿Necesita otra ruta? Solicite un presupuesto personalizado en el simulador de arriba o hable directamente con nosotros.",
             testimonials_tagline: "Testimonios",
@@ -414,6 +433,8 @@ document.addEventListener('DOMContentLoaded', () => {
             th_route: "Origin / Destination",
             th_details: "Service / Details",
             th_val: "Estimated Value",
+            th_val_up_to_3: "Up to 3 Pax",
+            th_val_above_3: "4 to 6 Pax",
             th_action: "Action",
             pricing_footer_text: "💡 Need another route? Request a custom quote in the simulator above or chat with us directly.",
             testimonials_tagline: "Testimonials",
@@ -885,14 +906,27 @@ document.addEventListener('DOMContentLoaded', () => {
         prices.forEach(item => {
             const tr = document.createElement('tr');
             
-            const priceDisplay = formatCurrency(item.price, item.currency);
+            const priceUpTo3Display = formatCurrency(item.price, item.currency);
+            const priceAbove3Display = formatCurrency(item.priceAbove3 || 0, item.currency);
+            const hasBothPrices = (item.price > 0) || ((item.priceAbove3 || 0) > 0);
             
             // Build custom wa link for this specific item
-            let itemWaTextVal = `Olá! Gostaria de reservar o transfer: ${item.name} (${priceDisplay}).`;
+            let priceInfoStr = priceUpTo3Display;
+            if (hasBothPrices) {
+                if (currentLang === 'es') {
+                    priceInfoStr = `hasta 3 pas.: ${priceUpTo3Display} | 4 a 6 pas.: ${priceAbove3Display}`;
+                } else if (currentLang === 'en') {
+                    priceInfoStr = `up to 3 pax: ${priceUpTo3Display} | 4 to 6 pax: ${priceAbove3Display}`;
+                } else {
+                    priceInfoStr = `até 3 pass.: ${priceUpTo3Display} | 4 a 6 pass.: ${priceAbove3Display}`;
+                }
+            }
+
+            let itemWaTextVal = `Olá! Gostaria de reservar o transfer: ${item.name} (${priceInfoStr}).`;
             if (currentLang === 'es') {
-                itemWaTextVal = `¡Hola! Me gustaría reservar el traslado: ${item.name} (${priceDisplay}).`;
+                itemWaTextVal = `¡Hola! Me gustaría reservar el traslado: ${item.name} (${priceInfoStr}).`;
             } else if (currentLang === 'en') {
-                itemWaTextVal = `Hello! I would like to book the transfer: ${item.name} (${priceDisplay}).`;
+                itemWaTextVal = `Hello! I would like to book the transfer: ${item.name} (${priceInfoStr}).`;
             }
 
             const itemWaText = encodeURIComponent(itemWaTextVal);
@@ -901,7 +935,8 @@ document.addEventListener('DOMContentLoaded', () => {
             tr.innerHTML = `
                 <td class="td-route">${item.name}</td>
                 <td>${item.desc}</td>
-                <td class="td-price text-right">${priceDisplay}</td>
+                <td class="td-price text-right">${priceUpTo3Display}</td>
+                <td class="td-price text-right">${priceAbove3Display}</td>
                 <td class="text-center">
                     <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn-table-cta">${btnText}</a>
                 </td>
@@ -926,8 +961,22 @@ document.addEventListener('DOMContentLoaded', () => {
             const origem = document.getElementById('origem').value;
             const destino = document.getElementById('destino').value;
             const dataVal = document.getElementById('data').value;
-            const passageiros = document.getElementById('passageiros').value;
+            const passageirosInput = document.getElementById('passageiros');
+            const passageiros = passageirosInput.value;
+            const numPassageiros = parseInt(passageiros, 10) || 1;
             const malas = document.getElementById('malas').value;
+
+            if (numPassageiros < 1 || numPassageiros > 6) {
+                let capMsg = "A capacidade máxima é de até 6 passageiros por veículo.";
+                if (currentLang === 'es') {
+                    capMsg = "La capacidad máxima es de hasta 6 pasajeros por vehículo.";
+                } else if (currentLang === 'en') {
+                    capMsg = "Maximum capacity is up to 6 passengers per vehicle.";
+                }
+                alert(capMsg);
+                passageirosInput.value = Math.min(6, Math.max(1, numPassageiros));
+                return;
+            }
 
             let finalPrice = 0;
             let routeKey = "";
@@ -984,10 +1033,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
 
-            // Find price in state
+            // Find price in state based on passenger tier (up to 3 vs 4 to 6)
+            const isAbove3 = numPassageiros > 3;
             const priceItem = prices.find(p => p.id === routeKey);
-            if (priceItem && priceItem.price > 0) {
-                finalPrice = priceItem.price;
+            if (priceItem) {
+                const selectedTierPrice = isAbove3 ? (priceItem.priceAbove3 || 0) : (priceItem.price || 0);
+                if (selectedTierPrice > 0) {
+                    finalPrice = selectedTierPrice;
+                }
             }
 
             let estimateText = "";
@@ -996,40 +1049,27 @@ document.addEventListener('DOMContentLoaded', () => {
             let discountValue = 0;
 
             if (basePrice > 0) {
-                if (priceItem && priceItem.currency === 'USD') {
-                    originalCalculatedPrice = basePrice;
-                    if (activeAppliedCoupon) {
-                        if (activeAppliedCoupon.tipo === 'porcentagem') {
-                            discountValue = Math.round(originalCalculatedPrice * (activeAppliedCoupon.valor / 100));
-                        } else if (activeAppliedCoupon.tipo === 'fixo') {
-                            discountValue = Math.min(originalCalculatedPrice, activeAppliedCoupon.valor);
-                        }
+                originalCalculatedPrice = basePrice;
+
+                // Aplica desconto do cupom se ativo
+                if (activeAppliedCoupon) {
+                    if (activeAppliedCoupon.tipo === 'porcentagem') {
+                        discountValue = Math.round(originalCalculatedPrice * (activeAppliedCoupon.valor / 100));
+                    } else if (activeAppliedCoupon.tipo === 'fixo') {
+                        discountValue = Math.min(originalCalculatedPrice, activeAppliedCoupon.valor);
                     }
-                    finalPrice = Math.max(0, originalCalculatedPrice - discountValue);
-                    let capacityLabel = (parseInt(passageiros) > 4) ? "(5 a 7 pessoas)" : "(até 4 pessoas)";
-                    if (currentLang === 'es') capacityLabel = (parseInt(passageiros) > 4) ? "(5 a 7 personas)" : "(hasta 4 personas)";
-                    if (currentLang === 'en') capacityLabel = (parseInt(passageiros) > 4) ? "(5 to 7 people)" : "(up to 4 people)";
+                }
+
+                finalPrice = Math.max(0, originalCalculatedPrice - discountValue);
+
+                let capacityLabel = isAbove3 ? "(4 a 6 passageiros)" : "(até 3 passageiros)";
+                if (currentLang === 'es') capacityLabel = isAbove3 ? "(4 a 6 pasajeros)" : "(hasta 3 pasajeros)";
+                if (currentLang === 'en') capacityLabel = isAbove3 ? "(4 to 6 passengers)" : "(up to 3 passengers)";
+
+                if (priceItem && priceItem.currency === 'USD') {
                     estimateText = `U$ ${finalPrice},00 ${capacityLabel}`;
                 } else {
-                    if (parseInt(passageiros) > 4) {
-                        originalCalculatedPrice = Math.round(basePrice * 1.6);
-                    } else {
-                        originalCalculatedPrice = basePrice;
-                    }
-
-                    // Aplica desconto do cupom se ativo
-                    if (activeAppliedCoupon) {
-                        if (activeAppliedCoupon.tipo === 'porcentagem') {
-                            discountValue = Math.round(originalCalculatedPrice * (activeAppliedCoupon.valor / 100));
-                        } else if (activeAppliedCoupon.tipo === 'fixo') {
-                            discountValue = Math.min(originalCalculatedPrice, activeAppliedCoupon.valor);
-                        }
-                    }
-
-                    finalPrice = Math.max(0, originalCalculatedPrice - discountValue);
-
-                    let vanSuffix = parseInt(passageiros) > 4 ? (currentLang === 'es' ? " (Vehículo Grande/Van)" : (currentLang === 'en' ? " (Large Vehicle/Van)" : " (Veículo Grande/Van)")) : "";
-                    estimateText = `R$ ${finalPrice},00${vanSuffix}`;
+                    estimateText = `R$ ${finalPrice},00 ${capacityLabel}`;
                 }
             } else {
                 estimateText = TRANSLATIONS[currentLang]['val_sob_consulta'] || "Sob Consulta";
@@ -1161,19 +1201,69 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    // --- Sync Prices & Coupons from Neon Lakebase Postgres ---
+    async function syncFromNeonPostgres() {
+        if (typeof window.neonDb === 'undefined' || !window.neonDb) return;
+        try {
+            const { data: remotePrices, error } = await window.neonDb
+                .from('pricing_routes')
+                .select('*')
+                .order('sort_order', { ascending: true });
+            if (!error && Array.isArray(remotePrices) && remotePrices.length > 0) {
+                prices = remotePrices.map(r => ({
+                    id: r.id,
+                    name: r.name,
+                    desc: r.description || '',
+                    price: parseFloat(r.price) || 0,
+                    priceAbove3: parseFloat(r.price_above_3) || 0,
+                    currency: r.currency || 'BRL'
+                }));
+                localStorage.setItem('rota_cde_prices', JSON.stringify(prices));
+                renderPricingTable();
+            }
+        } catch (err) {
+            console.warn('[Neon] Falha ao carregar preços do banco:', err);
+        }
+
+        try {
+            const { data: remoteCupons } = await window.neonDb.from('cupons').select('*');
+            if (Array.isArray(remoteCupons) && remoteCupons.length > 0) {
+                localStorage.setItem('rota_cupons', JSON.stringify(remoteCupons));
+            }
+        } catch (err) {
+            console.warn('[Neon] Falha ao carregar cupons do banco:', err);
+        }
+    }
+
     // --- Admin Modal Logic ---
     if (adminTrigger) {
-        adminTrigger.addEventListener('click', () => {
+        adminTrigger.addEventListener('click', async () => {
             adminModal.classList.add('open');
+            authErrorMsg.style.display = "none";
+            if (adminPasswordInput) adminPasswordInput.value = "";
+
+            // If user already has an active Neon Auth session, open editor directly
+            if (typeof window.getNeonAuthSession === 'function') {
+                const { user } = await window.getNeonAuthSession();
+                if (user) {
+                    authSuccess();
+                    return;
+                }
+            }
+
             adminAuthSection.style.display = "block";
             adminEditSection.style.display = "none";
-            adminPasswordInput.value = "";
-            authErrorMsg.style.display = "none";
         });
     }
 
     if (adminModalClose) {
         adminModalClose.addEventListener('click', () => {
+            adminModal.classList.remove('open');
+        });
+    }
+
+    if (btnAdminCancel) {
+        btnAdminCancel.addEventListener('click', () => {
             adminModal.classList.remove('open');
         });
     }
@@ -1185,13 +1275,42 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Handle Authentication
+    // Handle Authentication (Neon Auth email/password + fallback)
     if (btnAdminAuth) {
-        btnAdminAuth.addEventListener('click', () => {
+        btnAdminAuth.addEventListener('click', async () => {
+            const email = adminEmailInput ? adminEmailInput.value.trim() : "";
             const password = adminPasswordInput.value;
+            authErrorMsg.style.display = "none";
+
+            if (email && typeof window.neonAuth !== 'undefined') {
+                btnAdminAuth.disabled = true;
+                const origText = btnAdminAuth.textContent;
+                btnAdminAuth.textContent = "Autenticando...";
+                try {
+                    const res = await window.neonAuth.signIn.email({ email, password });
+                    if (res?.error) {
+                        authErrorMsg.textContent = res.error.message || "Credenciais inválidas.";
+                        authErrorMsg.style.display = "block";
+                    } else if (res?.data?.user) {
+                        authSuccess();
+                    } else {
+                        authErrorMsg.textContent = "Não foi possível autenticar. Verifique e-mail e senha.";
+                        authErrorMsg.style.display = "block";
+                    }
+                } catch (err) {
+                    authErrorMsg.textContent = err?.message || "Erro ao conectar ao Neon Auth.";
+                    authErrorMsg.style.display = "block";
+                } finally {
+                    btnAdminAuth.disabled = false;
+                    btnAdminAuth.textContent = origText;
+                }
+                return;
+            }
+
             if (password === "rota123") {
                 authSuccess();
             } else {
+                authErrorMsg.textContent = "E-mail ou senha incorretos. Tente novamente.";
                 authErrorMsg.style.display = "block";
             }
         });
@@ -1208,17 +1327,34 @@ document.addEventListener('DOMContentLoaded', () => {
         adminAuthSection.style.display = "none";
         adminEditSection.style.display = "block";
         
-        // Populate form inputs
+        // Populate form inputs with two tiers: Up to 3 passengers & 4 to 6 passengers
         adminInputsContainer.innerHTML = "";
-        prices.forEach((item, index) => {
-            // Do not show customizable text or allow edit for customized item if it's dynamic
+
+        const headerRow = document.createElement('div');
+        headerRow.className = "admin-price-header";
+        headerRow.innerHTML = `
+            <span>Rota / Serviço</span>
+            <span>Até 3 pass.</span>
+            <span>4 a 6 pass.</span>
+        `;
+        adminInputsContainer.appendChild(headerRow);
+
+        prices.forEach((item) => {
             const container = document.createElement('div');
             container.className = "form-group admin-price-row";
             const currencyLabel = item.currency === 'USD' ? ' (U$)' : ' (R$)';
+            const priceAbove3Val = (typeof item.priceAbove3 === 'number' && !Number.isNaN(item.priceAbove3)) ? item.priceAbove3 : 0;
             
             container.innerHTML = `
-                <label for="price_${item.id}">${item.name} - <small>${item.desc}</small>${currencyLabel}</label>
-                <input type="number" id="price_${item.id}" name="${item.id}" value="${item.price}" min="0" class="form-control" required>
+                <label class="admin-route-label" for="price_${item.id}">${item.name} - <small>${item.desc}</small>${currencyLabel}</label>
+                <div class="admin-price-field">
+                    <span class="admin-price-field-label">Até 3 pass.${currencyLabel}</span>
+                    <input type="number" id="price_${item.id}" name="${item.id}" value="${item.price}" min="0" class="form-control" title="Valor para até 3 passageiros" required>
+                </div>
+                <div class="admin-price-field">
+                    <span class="admin-price-field-label">4 a 6 pass.${currencyLabel}</span>
+                    <input type="number" id="price_above3_${item.id}" name="${item.id}_above3" value="${priceAbove3Val}" min="0" class="form-control" title="Valor para 4 a 6 passageiros" required>
+                </div>
             `;
             adminInputsContainer.appendChild(container);
         });
@@ -1231,19 +1367,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Save Admin Changes
     if (adminPriceForm) {
-        adminPriceForm.addEventListener('submit', (e) => {
+        adminPriceForm.addEventListener('submit', async (e) => {
             e.preventDefault();
 
-            // Read prices
-            prices = prices.map(item => {
-                const input = document.getElementById(`price_${item.id}`);
-                if (input) {
-                    return {
-                        ...item,
-                        price: parseFloat(input.value) || 0
-                    };
-                }
-                return item;
+            // Read prices for both tiers
+            prices = prices.map((item, idx) => {
+                const inputUpTo3 = document.getElementById(`price_${item.id}`);
+                const inputAbove3 = document.getElementById(`price_above3_${item.id}`);
+                return {
+                    ...item,
+                    price: inputUpTo3 ? (parseFloat(inputUpTo3.value) || 0) : item.price,
+                    priceAbove3: inputAbove3 ? (parseFloat(inputAbove3.value) || 0) : (item.priceAbove3 || 0),
+                    sort_order: idx + 1
+                };
             });
 
             // Read phone
@@ -1260,12 +1396,37 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Save to LocalStorage
             localStorage.setItem('rota_cde_prices', JSON.stringify(prices));
+
+            // Persist to Neon Lakebase Postgres when authenticated via Neon Auth
+            let savedToNeon = false;
+            if (typeof window.neonDb !== 'undefined' && window.neonDb) {
+                try {
+                    const rows = prices.map((item, idx) => ({
+                        id: item.id,
+                        name: item.name,
+                        description: item.desc || '',
+                        price: item.price,
+                        price_above_3: item.priceAbove3 || 0,
+                        currency: item.currency || 'BRL',
+                        sort_order: idx + 1,
+                        updated_at: new Date().toISOString()
+                    }));
+                    const { error } = await window.neonDb
+                        .from('pricing_routes')
+                        .upsert(rows, { onConflict: 'id' });
+                    if (!error) savedToNeon = true;
+                } catch (err) {
+                    console.warn('[Neon] Preços salvos apenas localmente (faça login com Neon Auth para persistir no banco):', err);
+                }
+            }
             
             // Re-render and notify
             renderPricingTable();
             updateWhatsAppLinks();
             
-            alert("Alterações salvas com sucesso!");
+            alert(savedToNeon
+                ? "Alterações salvas com sucesso no Neon Postgres!"
+                : "Alterações salvas localmente! Para sincronizar no banco Neon Postgres, faça login com seu e-mail do Neon Auth.");
             adminModal.classList.remove('open');
 
             // Force recalculate if form was calculated
@@ -1374,5 +1535,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- Initialization ---
     initReferralSystem();
     translatePage(currentLang);
+    syncFromNeonPostgres();
 });
 

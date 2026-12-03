@@ -1,0 +1,6 @@
+.neon
+.env
+.env.local
+dist/
+node_modules/
+assets/neon-client.js.map

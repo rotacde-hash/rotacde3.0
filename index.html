@@ -216,7 +216,7 @@
                         </div>
                         <div class="form-group">
                             <label for="passageiros" data-i18n="label_passageiros">Passageiros</label>
-                            <input type="number" id="passageiros" name="passageiros" min="1" max="7" value="2" required>
+                            <input type="number" id="passageiros" name="passageiros" min="1" max="6" value="2" required>
                         </div>
                         <div class="form-group">
                             <label for="malas" data-i18n="label_malas">Malas</label>
@@ -588,7 +588,8 @@
                             <tr>
                                 <th data-i18n="th_route">Origem / Destino</th>
                                 <th data-i18n="th_details">Serviço / Detalhes</th>
-                                <th class="text-right" data-i18n="th_val">Valor Estimado</th>
+                                <th class="text-right" data-i18n="th_val_up_to_3">Até 3 Pass.</th>
+                                <th class="text-right" data-i18n="th_val_above_3">4 a 6 Pass.</th>
                                 <th class="text-center" data-i18n="th_action">Ação</th>
                             </tr>
                         </thead>
@@ -612,14 +613,19 @@
         <div class="admin-modal-content">
             <button class="admin-modal-close" id="adminModalClose">&times;</button>
             <h3 class="modal-title">Painel do Administrador</h3>
-            <p class="modal-subtitle">Edite os preços exibidos no site e usados no calculador rápido.</p>
+            <p class="modal-subtitle">Edite os preços (até 3 passageiros e 4 a 6 passageiros) exibidos no site e usados no calculador rápido.</p>
 
             <div id="adminAuthSection">
                 <div class="form-group">
-                    <label for="adminPassword">Senha de Acesso</label>
-                    <input type="password" id="adminPassword" placeholder="Digite a senha de acesso"
+                    <label for="adminEmail">E-mail (Neon Auth)</label>
+                    <input type="email" id="adminEmail" placeholder="admin@rotacdetransfer.com.br"
                         class="form-control">
-                    <p class="error-msg" id="authErrorMsg" style="display: none;">Senha incorreta. Tente novamente.</p>
+                </div>
+                <div class="form-group">
+                    <label for="adminPassword">Senha de Acesso</label>
+                    <input type="password" id="adminPassword" placeholder="Digite sua senha"
+                        class="form-control">
+                    <p class="error-msg" id="authErrorMsg" style="display: none;">Credenciais inválidas. Tente novamente.</p>
                 </div>
                 <button type="button" class="btn btn-primary btn-block" id="btnAdminAuth">Entrar</button>
             </div>
@@ -862,7 +868,8 @@
         </svg>
     </a>
 
-    <!-- Scripts -->
+    <!-- Neon Postgres & Auth Client + App Scripts -->
+    <script src="assets/neon-client.js"></script>
     <script src="index.js"></script>
 </body>
 
