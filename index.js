@@ -1231,22 +1231,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- Admin Modal Logic ---
     if (adminTrigger) {
-        adminTrigger.addEventListener('click', async () => {
+        adminTrigger.addEventListener('click', () => {
             adminModal.classList.add('open');
-            authErrorMsg.style.display = "none";
-            if (adminPasswordInput) adminPasswordInput.value = "";
-
-            // If user already has an active Neon Auth session, open editor directly
-            if (typeof window.getNeonAuthSession === 'function') {
-                const { user } = await window.getNeonAuthSession();
-                if (user) {
-                    authSuccess();
-                    return;
-                }
-            }
-
             adminAuthSection.style.display = "block";
             adminEditSection.style.display = "none";
+            if (adminPasswordInput) adminPasswordInput.value = "";
+            authErrorMsg.style.display = "none";
         });
     }
 
@@ -1269,42 +1259,26 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Handle Authentication (Neon Auth email/password + fallback)
+    // Handle Authentication (Somente Senha Padrão @rota123)
     if (btnAdminAuth) {
         btnAdminAuth.addEventListener('click', async () => {
-            const email = adminEmailInput ? adminEmailInput.value.trim() : "";
-            const password = adminPasswordInput.value;
+            const password = adminPasswordInput.value.trim();
+            const expectedPass = (localStorage.getItem('rota_admin_password') === 'rota123'
+                ? '@rota123'
+                : localStorage.getItem('rota_admin_password')) || "@rota123";
             authErrorMsg.style.display = "none";
 
-            if (email && typeof window.neonAuth !== 'undefined') {
-                btnAdminAuth.disabled = true;
-                const origText = btnAdminAuth.textContent;
-                btnAdminAuth.textContent = "Autenticando...";
-                try {
-                    const res = await window.neonAuth.signIn.email({ email, password });
-                    if (res?.error) {
-                        authErrorMsg.textContent = res.error.message || "Credenciais inválidas.";
-                        authErrorMsg.style.display = "block";
-                    } else if (res?.data?.user) {
-                        authSuccess();
-                    } else {
-                        authErrorMsg.textContent = "Não foi possível autenticar. Verifique e-mail e senha.";
-                        authErrorMsg.style.display = "block";
-                    }
-                } catch (err) {
-                    authErrorMsg.textContent = err?.message || "Erro ao conectar ao Neon Auth.";
-                    authErrorMsg.style.display = "block";
-                } finally {
-                    btnAdminAuth.disabled = false;
-                    btnAdminAuth.textContent = origText;
+            if (password === expectedPass) {
+                localStorage.setItem('rota_admin_session', JSON.stringify({
+                    loginAt: Date.now(),
+                    expireAt: Date.now() + (8 * 60 * 60 * 1000)
+                }));
+                if (typeof window.neonSignInDefaultAdmin === 'function') {
+                    await window.neonSignInDefaultAdmin().catch(() => {});
                 }
-                return;
-            }
-
-            if (password === "rota123") {
                 authSuccess();
             } else {
-                authErrorMsg.textContent = "E-mail ou senha incorretos. Tente novamente.";
+                authErrorMsg.textContent = "Senha incorreta. Tente novamente.";
                 authErrorMsg.style.display = "block";
             }
         });

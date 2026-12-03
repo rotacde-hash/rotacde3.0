@@ -34,6 +34,37 @@ const DEFAULT_CONFLICTS: Record<string, string> = {
 const PUBLIC_PARCEIROS_COLS =
   'id,nome,slug,whatsapp,email,desconto,obs,cliques,cupom,"criadoEm",created_at';
 
+function hasActiveLocalAdminSession(): boolean {
+  try {
+    const raw = localStorage.getItem("rota_admin_session");
+    if (!raw) return false;
+    const parsed = JSON.parse(raw) as { expireAt?: number };
+    return Boolean(parsed?.expireAt && Date.now() < parsed.expireAt);
+  } catch {
+    return false;
+  }
+}
+
+let pendingDefaultSignIn: Promise<boolean> | null = null;
+
+async function neonSignInDefaultAdmin(): Promise<boolean> {
+  if (pendingDefaultSignIn) return pendingDefaultSignIn;
+  pendingDefaultSignIn = (async () => {
+    try {
+      const res = await neonAuth.signIn.email({
+        email: "rotacde@gmail.com",
+        password: "@rota123",
+      });
+      return Boolean(res?.data?.user);
+    } catch {
+      return false;
+    } finally {
+      pendingDefaultSignIn = null;
+    }
+  })();
+  return pendingDefaultSignIn;
+}
+
 async function resolveDataApiBearer(): Promise<{ token: string | null; isAuthenticated: boolean }> {
   let isAuthenticated = false;
   try {
@@ -41,6 +72,11 @@ async function resolveDataApiBearer(): Promise<{ token: string | null; isAuthent
     isAuthenticated = Boolean(sess?.data?.user);
   } catch {
     isAuthenticated = false;
+  }
+
+  // Transparent background Neon Auth sign-in when password-only admin session is active
+  if (!isAuthenticated && hasActiveLocalAdminSession()) {
+    isAuthenticated = await neonSignInDefaultAdmin();
   }
 
   try {
@@ -185,6 +221,10 @@ class NeonTableQuery {
     const headers: Record<string, string> = { Accept: "application/json" };
     if (method !== "GET" && method !== "DELETE") {
       headers["Content-Type"] = "application/json";
+    }
+    if (hasActiveLocalAdminSession()) {
+      const { token } = await resolveDataApiBearer();
+      if (token) headers["Authorization"] = `Bearer ${token}`;
     }
 
     try {
@@ -346,6 +386,7 @@ declare global {
     supabaseClient: typeof neonDb;
     initSupabase: () => typeof neonDb;
     isSupabaseEnabled: () => boolean;
+    neonSignInDefaultAdmin: () => Promise<boolean>;
     getNeonAuthSession: () => Promise<{ user: { id: string; email: string; name?: string } | null }>;
   }
 }
@@ -355,6 +396,7 @@ window.neonDb = neonDb;
 window.supabaseClient = neonDb;
 window.initSupabase = () => neonDb;
 window.isSupabaseEnabled = () => true;
+window.neonSignInDefaultAdmin = neonSignInDefaultAdmin;
 window.getNeonAuthSession = async () => {
   try {
     const res = await neonAuth.getSession();
