@@ -1500,9 +1500,77 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // --- Lightweight GPU Scroll Reveal (Core Web Vitals / Lighthouse Safe) ---
+    function initSmoothMotion() {
+        if (!('IntersectionObserver' in window)) return;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        const groups = [
+            { selector: '.section-header', stagger: 0 },
+            { selector: '.services-grid .service-card', stagger: 70, mod: 3 },
+            { selector: '.steps-grid .step-card', stagger: 75, mod: 4 },
+            { selector: '.diff-grid .diff-item', stagger: 65, mod: 3 },
+            { selector: '.pricing-card-container', stagger: 0 },
+            { selector: '.testimonials-grid .testimonial-card', stagger: 80, mod: 3 },
+            { selector: '.faq-container .faq-item', stagger: 55, mod: 6 },
+            { selector: '.final-cta-container', stagger: 0 },
+            { selector: '.partner-card', stagger: 70, mod: 3 },
+            { selector: '.benefit-card', stagger: 65, mod: 3 },
+            { selector: '.calc-box', stagger: 0 }
+        ];
+
+        const viewportCutoff = window.innerHeight * 0.92;
+        const targets = [];
+
+        groups.forEach(({ selector, stagger, mod }) => {
+            const nodes = document.querySelectorAll(selector);
+            nodes.forEach((el, idx) => {
+                if (el.offsetParent === null) return;
+                const rect = el.getBoundingClientRect();
+                // Leave anything already in/near initial viewport untouched for instant LCP & zero CLS
+                if (rect.top <= viewportCutoff) return;
+
+                if (stagger > 0) {
+                    const delayMs = (mod ? (idx % mod) : idx) * stagger;
+                    if (delayMs > 0) {
+                        el.style.setProperty('--reveal-delay', `${delayMs}ms`);
+                    }
+                }
+                el.classList.add('reveal-pending');
+                targets.push(el);
+            });
+        });
+
+        if (targets.length === 0) return;
+
+        const observer = new IntersectionObserver((entries, obs) => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                const el = entry.target;
+                obs.unobserve(el);
+
+                el.classList.remove('reveal-pending');
+                el.classList.add('reveal-animating');
+
+                const cleanup = () => {
+                    el.classList.remove('reveal-animating');
+                    el.style.removeProperty('--reveal-delay');
+                    el.removeEventListener('transitionend', cleanup);
+                };
+                el.addEventListener('transitionend', cleanup);
+            });
+        }, {
+            threshold: 0.08,
+            rootMargin: '0px 0px -36px 0px'
+        });
+
+        targets.forEach(el => observer.observe(el));
+    }
+
     // --- Initialization ---
     initReferralSystem();
     translatePage(currentLang);
     syncFromNeonPostgres();
+    requestAnimationFrame(initSmoothMotion);
 });
 
