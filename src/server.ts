@@ -62,7 +62,7 @@ const TABLE_POLICIES: Record<string, TablePolicy> = {
     defaultConflict: ["id"],
   },
   cupons: {
-    columns: ["id", "codigo", "tipo", "valor", "ativo", "criadoEm"],
+    columns: ["id", "codigo", "tipo", "valor", "parceiro_slug", "ativo", "criadoEm"],
     publicRead: true,
     defaultConflict: ["id"],
   },
