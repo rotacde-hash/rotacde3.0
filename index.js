@@ -896,6 +896,8 @@ document.addEventListener('DOMContentLoaded', () => {
         pricingTableBody.innerHTML = "";
 
         const btnText = TRANSLATIONS[currentLang]['btn_reserve'] || "Reservar";
+        const labelUpTo3 = TRANSLATIONS[currentLang]['th_val_up_to_3'] || "Até 3 Pass.";
+        const labelAbove3 = TRANSLATIONS[currentLang]['th_val_above_3'] || "4 a 6 Pass.";
 
         prices.forEach(item => {
             const tr = document.createElement('tr');
@@ -928,10 +930,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
             tr.innerHTML = `
                 <td class="td-route">${item.name}</td>
-                <td>${item.desc}</td>
-                <td class="td-price text-right">${priceUpTo3Display}</td>
-                <td class="td-price text-right">${priceAbove3Display}</td>
-                <td class="text-center">
+                <td class="td-desc">${item.desc}</td>
+                <td class="td-price text-right" data-label="👤 ${labelUpTo3}">${priceUpTo3Display}</td>
+                <td class="td-price td-price-tier2 text-right" data-label="👥 ${labelAbove3}">${priceAbove3Display}</td>
+                <td class="td-action text-center">
                     <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn-table-cta">${btnText}</a>
                 </td>
             `;
