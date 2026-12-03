@@ -1362,9 +1362,9 @@ section {
         font-size: 32px;
     }
     
-    /* Pricing table formatting */
+    /* Pricing table formatting (Mobile-only intuitive card layout, zero horizontal scroll) */
     .pricing-card-container {
-        padding: 24px;
+        padding: 22px 16px;
     }
     
     .pricing-header-inline {
@@ -1374,11 +1374,109 @@ section {
     
     .table-responsive {
         margin-bottom: 20px;
+        overflow-x: visible;
+        border: none;
+        border-radius: 0;
     }
-    
-    .pricing-table th, .pricing-table td {
-        padding: 12px 16px;
+
+    .pricing-table,
+    .pricing-table tbody {
+        display: block;
+        width: 100%;
+    }
+
+    .pricing-table thead {
+        display: none;
+    }
+
+    .pricing-table tbody {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .pricing-table tbody tr {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        background-color: var(--bg-light);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius-md);
+        padding: 16px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .pricing-table tbody tr:hover {
+        background-color: var(--bg-light);
+        border-color: rgba(197, 155, 39, 0.4);
+    }
+
+    .pricing-table td {
+        padding: 0;
+        border-bottom: none;
         font-size: 14px;
+    }
+
+    .pricing-table td.td-route {
+        grid-column: 1 / -1;
+        font-size: 15.5px;
+        line-height: 1.35;
+        color: var(--primary-dark);
+    }
+
+    .pricing-table td.td-desc {
+        grid-column: 1 / -1;
+        font-size: 13px;
+        color: var(--text-muted);
+        margin-top: -6px;
+        padding-bottom: 8px;
+        border-bottom: 1px dashed var(--border-color);
+    }
+
+    .pricing-table td.td-price {
+        text-align: left;
+        background-color: var(--bg-white);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 10px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        font-size: 16px;
+        white-space: normal;
+    }
+
+    .pricing-table td.td-price.td-price-tier2 {
+        border-color: rgba(197, 155, 39, 0.35);
+        background-color: rgba(197, 155, 39, 0.05);
+    }
+
+    .pricing-table td.td-price::before {
+        content: attr(data-label);
+        font-family: 'Inter', sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        color: var(--text-muted);
+    }
+
+    .pricing-table td.td-price.td-price-tier2::before {
+        color: #9a7615;
+    }
+
+    .pricing-table td.td-action {
+        grid-column: 1 / -1;
+        margin-top: 2px;
+    }
+
+    .pricing-table .btn-table-cta {
+        display: block;
+        width: 100%;
+        padding: 11px 16px;
+        font-size: 13.5px;
+        text-align: center;
+        border-radius: 8px;
     }
     
     /* Footer formatting */
