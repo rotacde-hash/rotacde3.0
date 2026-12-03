@@ -444,9 +444,8 @@
     <!-- Toast Notification -->
     <div class="toast-notification" id="toast">Link copiado com sucesso!</div>
 
-    <!-- Supabase SDK & Config -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/supabase-config.js"></script>
+    <!-- Neon Lakebase Postgres & Auth Client -->
+    <script src="../assets/neon-client.js"></script>
 
     <!-- Admin JS base -->
     <script src="assets/admin.js"></script>
@@ -703,6 +702,7 @@
                 criadoEm: id ? (partners.find(p => p.id === id)?.criadoEm || new Date().toISOString()) : new Date().toISOString()
             };
 
+            // Salva via helper dbSavePartner (mesmo padrão de salvarViagem da página nova-viagem)
             if (typeof dbSavePartner === 'function') {
                 await dbSavePartner(targetPartner);
             } else {

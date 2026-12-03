@@ -34,24 +34,26 @@ function initFirebase() {
     }
 }
 
-// --- Controle de Sessão ---
-function verifySession() {
+// --- Controle de Sessão (Neon Auth) ---
+async function verifySession() {
     const isLoginPage = window.location.pathname.endsWith('index.html') || window.location.pathname.endsWith('/admin/') || window.location.pathname.endsWith('/admin');
-    const session = localStorage.getItem('rota_admin_session');
-    
-    if (session) {
+
+    // Verifica sessão real no Neon Auth
+    if (typeof window.getNeonAuthSession === 'function') {
         try {
-            const sessionData = JSON.parse(session);
-            if (Date.now() < sessionData.expireAt) {
-                // Sessão válida
+            const { user } = await window.getNeonAuthSession();
+            if (user) {
+                createSession(user);
                 if (isLoginPage) {
                     window.location.href = 'dashboard.html';
                 }
                 return;
             }
-        } catch (e) {}
+        } catch (e) {
+            console.warn("Falha ao verificar sessão Neon Auth:", e);
+        }
     }
-    
+
     // Sessão inválida ou ausente
     if (!isLoginPage) {
         localStorage.removeItem('rota_admin_session');
@@ -59,18 +61,26 @@ function verifySession() {
     }
 }
 
-// Criar Sessão de 8 horas
-function createSession() {
+// Criar cache local da sessão autenticada
+function createSession(user = null) {
     const sessionData = {
         loginAt: Date.now(),
-        expireAt: Date.now() + (8 * 60 * 60 * 1000) // 8 horas
+        expireAt: Date.now() + (8 * 60 * 60 * 1000),
+        user: user ? { id: user.id, email: user.email, name: user.name } : null
     };
     localStorage.setItem('rota_admin_session', JSON.stringify(sessionData));
 }
 
-// Finalizar Sessão
-function logout() {
+// Finalizar Sessão (Neon Auth + cache local)
+async function logout() {
     localStorage.removeItem('rota_admin_session');
+    if (typeof window.neonAuth !== 'undefined' && window.neonAuth) {
+        try {
+            await window.neonAuth.signOut();
+        } catch (e) {
+            console.warn("Aviso ao encerrar sessão no Neon Auth:", e);
+        }
+    }
     if (auth) {
         auth.signOut().finally(() => {
             window.location.href = 'index.html';
@@ -104,11 +114,49 @@ function registerLoginAttempt(success) {
     }
 }
 
-// --- Autenticação ---
+// --- Autenticação (Neon Auth) ---
+async function signUpAdmin(email, password, name) {
+    if (typeof window.neonAuth === 'undefined' || !window.neonAuth) {
+        throw new Error("Cliente Neon Auth não carregado.");
+    }
+    const res = await window.neonAuth.signUp.email({
+        email: email.trim(),
+        password,
+        name: name || email.split('@')[0]
+    });
+    if (res?.error) {
+        throw new Error(res.error.message || "Não foi possível criar a conta no Neon Auth.");
+    }
+    if (res?.data?.user) {
+        createSession(res.data.user);
+        registerLoginAttempt(true);
+        return true;
+    }
+    throw new Error("Erro inesperado ao criar conta.");
+}
+
 async function login(password, email = "") {
     const rateLimit = checkLoginRateLimit();
     if (rateLimit.blocked) {
         throw new Error(`Muitas tentativas. Bloqueado por mais ${rateLimit.remaining} segundos.`);
+    }
+
+    if (typeof window.neonAuth !== 'undefined' && window.neonAuth && email) {
+        const res = await window.neonAuth.signIn.email({
+            email: email.trim(),
+            password
+        });
+        if (res?.error) {
+            registerLoginAttempt(false);
+            throw new Error(res.error.message || "E-mail ou senha inválidos.");
+        }
+        if (res?.data?.user) {
+            createSession(res.data.user);
+            registerLoginAttempt(true);
+            return true;
+        }
+        registerLoginAttempt(false);
+        throw new Error("Credenciais inválidas.");
     }
 
     if (isFirebaseEnabled() && email) {
@@ -122,7 +170,7 @@ async function login(password, email = "") {
             throw new Error("E-mail ou senha incorretos no Firebase.");
         }
     } else {
-        // Validação local direta
+        // Fallback legado local
         const trimmedPassword = password.trim();
         const storedPassword = localStorage.getItem('rota_admin_password') || DEFAULT_PASSWORD;
         

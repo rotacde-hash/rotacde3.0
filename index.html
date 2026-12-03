@@ -216,7 +216,7 @@
                         </div>
                         <div class="form-group">
                             <label for="passageiros" data-i18n="label_passageiros">Passageiros</label>
-                            <input type="number" id="passageiros" name="passageiros" min="1" max="7" value="2" required>
+                            <input type="number" id="passageiros" name="passageiros" min="1" max="6" value="2" required>
                         </div>
                         <div class="form-group">
                             <label for="malas" data-i18n="label_malas">Malas</label>
@@ -374,20 +374,6 @@
                     <p class="service-card-desc" data-i18n="srv6_desc">Veículo confortável com ar condicionado e
                         motorista discreto para
                         viagens de negócios, eventos corporativos ou turismo executivo.</p>
-                </div>
-                <!-- Card 7: Black Friday Paraguai 2026 -->
-                <div class="service-card">
-                    <div class="service-icon-wrapper">
-                        <!-- Shopping cart icon -->
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                            stroke-linecap="round" stroke-linejoin="round" class="service-icon">
-                            <circle cx="9" cy="21" r="1"></circle>
-                            <circle cx="20" cy="21" r="1"></circle>
-                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-                        </svg>
-                    </div>
-                    <h3 class="service-card-title" data-i18n="srv7_title">Black Friday 2026 → Compras no Paraguai</h3>
-                    <p class="service-card-desc" data-i18n="srv7_desc">Vai aproveitar a Black Friday no Paraguai? Aproveite as oportunidades de compras em Ciudad del Este com muito mais conforto e tranquilidade. Oferecemos transporte turístico privativo para você visitar os principais centros comerciais, fazer suas compras e aproveitar seu dia sem preocupações com deslocamento.</p>
                 </div>
             </div>
         </div>
@@ -588,7 +574,8 @@
                             <tr>
                                 <th data-i18n="th_route">Origem / Destino</th>
                                 <th data-i18n="th_details">Serviço / Detalhes</th>
-                                <th class="text-right" data-i18n="th_val">Valor Estimado</th>
+                                <th class="text-right" data-i18n="th_val_up_to_3">Até 3 Pass.</th>
+                                <th class="text-right" data-i18n="th_val_above_3">4 a 6 Pass.</th>
                                 <th class="text-center" data-i18n="th_action">Ação</th>
                             </tr>
                         </thead>
@@ -612,14 +599,19 @@
         <div class="admin-modal-content">
             <button class="admin-modal-close" id="adminModalClose">&times;</button>
             <h3 class="modal-title">Painel do Administrador</h3>
-            <p class="modal-subtitle">Edite os preços exibidos no site e usados no calculador rápido.</p>
+            <p class="modal-subtitle">Edite os preços (até 3 passageiros e 4 a 6 passageiros) exibidos no site e usados no calculador rápido.</p>
 
             <div id="adminAuthSection">
                 <div class="form-group">
-                    <label for="adminPassword">Senha de Acesso</label>
-                    <input type="password" id="adminPassword" placeholder="Digite a senha de acesso"
+                    <label for="adminEmail">E-mail (Neon Auth)</label>
+                    <input type="email" id="adminEmail" placeholder="admin@rotacdetransfer.com.br"
                         class="form-control">
-                    <p class="error-msg" id="authErrorMsg" style="display: none;">Senha incorreta. Tente novamente.</p>
+                </div>
+                <div class="form-group">
+                    <label for="adminPassword">Senha de Acesso</label>
+                    <input type="password" id="adminPassword" placeholder="Digite sua senha"
+                        class="form-control">
+                    <p class="error-msg" id="authErrorMsg" style="display: none;">Credenciais inválidas. Tente novamente.</p>
                 </div>
                 <button type="button" class="btn btn-primary btn-block" id="btnAdminAuth">Entrar</button>
             </div>
@@ -862,7 +854,8 @@
         </svg>
     </a>
 
-    <!-- Scripts -->
+    <!-- Neon Postgres & Auth Client + App Scripts -->
+    <script src="assets/neon-client.js"></script>
     <script src="index.js"></script>
 </body>
 
