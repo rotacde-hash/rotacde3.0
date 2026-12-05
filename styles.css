@@ -1502,12 +1502,41 @@ section {
     }
     
     .form-row {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 12px;
+    }
+
+    .form-row .form-group,
+    .quote-form .form-group {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .quote-form input[type="date"] {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        -webkit-appearance: none;
+        appearance: none;
+        min-height: 45px;
+        line-height: 1.4;
+        text-align: left;
+    }
+
+    .quote-form input[type="date"]::-webkit-date-and-time-value {
+        text-align: left;
+    }
+
+    .coupon-input-wrapper input {
+        min-width: 0;
+        flex: 1;
     }
     
     .hero-form-card {
         padding: 24px;
+        overflow: hidden;
     }
     
     .btn-calc {
