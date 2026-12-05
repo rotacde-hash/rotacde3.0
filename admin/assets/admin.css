@@ -94,8 +94,10 @@ textarea {
 
 .brand-img {
     height: 40px;
-    width: auto;
+    width: 40px;
     object-fit: contain;
+    background-color: #121720;
+    border-radius: 8px;
 }
 
 .brand-text {
@@ -531,9 +533,12 @@ textarea.form-control {
 }
 
 .login-logo img {
-    height: 60px;
-    width: auto;
+    height: 68px;
+    width: 68px;
     object-fit: contain;
+    background-color: #121720;
+    border-radius: 14px;
+    margin: 0 auto;
 }
 
 .login-title {
