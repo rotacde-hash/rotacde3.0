@@ -207,8 +207,10 @@ button, input, select, textarea {
 
 .logo-img {
     height: 54px;
-    width: auto;
+    width: 54px;
     object-fit: contain;
+    background-color: #121720;
+    border-radius: 10px;
     transition: var(--transition-normal);
 }
 
@@ -1144,8 +1146,10 @@ section {
 
 .footer-logo-img {
     height: 44px;
-    width: auto;
+    width: 44px;
     object-fit: contain;
+    background-color: #121720;
+    border-radius: 8px;
 }
 
 .footer-slogan {
@@ -1301,6 +1305,8 @@ section {
     
     .logo-img {
         height: 42px;
+        width: 42px;
+        border-radius: 8px;
     }
     
     .logo-brand {
