@@ -853,6 +853,17 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.prepend(banner);
     }
 
+    // --- Helper: Build intermediate /whatsapp redirect URL for Google Ads conversion tracking ---
+    function buildWhatsappUrl(messageText) {
+        const params = new URLSearchParams();
+        if (messageText) params.set('text', messageText);
+        if (currentPhone && currentPhone !== DEFAULT_PHONE) {
+            params.set('phone', currentPhone);
+        }
+        const qs = params.toString();
+        return qs ? `/whatsapp?${qs}` : '/whatsapp';
+    }
+
     // --- Update Dynamic WhatsApp Links on the Page ---
     function updateWhatsAppLinks() {
         let textDefault = "Olá! Gostaria de informações sobre o transfer para Ciudad del Este.";
@@ -872,22 +883,22 @@ document.addEventListener('DOMContentLoaded', () => {
             textReserve += ` (Indicado por ${activePartner.nome})`;
         }
 
-        const textDefaultEnc = encodeURIComponent(textDefault);
-        const textReserveEnc = encodeURIComponent(textReserve);
+        const defaultWaHref = buildWhatsappUrl(textDefault);
+        const reserveWaHref = buildWhatsappUrl(textReserve);
         
         // Update header nav link
         const navWaBtn = document.querySelector('.btn-nav');
-        if (navWaBtn) navWaBtn.href = `https://wa.me/${currentPhone}?text=${textDefaultEnc}`;
+        if (navWaBtn) navWaBtn.href = defaultWaHref;
 
         // Update hero floating buttons and CTAs
         const heroWaBtn = document.querySelector('.hero-buttons .btn-secondary');
-        if (heroWaBtn) heroWaBtn.href = `https://wa.me/${currentPhone}?text=${textDefaultEnc}`;
+        if (heroWaBtn) heroWaBtn.href = defaultWaHref;
 
         const ctaWaBtn = document.querySelector('.btn-cta-whatsapp');
-        if (ctaWaBtn) ctaWaBtn.href = `https://wa.me/${currentPhone}?text=${textReserveEnc}`;
+        if (ctaWaBtn) ctaWaBtn.href = reserveWaHref;
 
         // Update floating button
-        if (whatsappFloatingBtn) whatsappFloatingBtn.href = `https://wa.me/${currentPhone}?text=${textDefaultEnc}`;
+        if (whatsappFloatingBtn) whatsappFloatingBtn.href = defaultWaHref;
     }
 
     // --- Render Pricing Table ---
@@ -925,8 +936,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 itemWaTextVal = `Hello! I would like to book the transfer: ${item.name} (${priceInfoStr}).`;
             }
 
-            const itemWaText = encodeURIComponent(itemWaTextVal);
-            const waUrl = `https://wa.me/${currentPhone}?text=${itemWaText}`;
+            const waUrl = buildWhatsappUrl(itemWaTextVal);
 
             tr.innerHTML = `
                 <td class="td-route">${item.name}</td>
@@ -1158,7 +1168,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 message += `\n*Roteiro de Compras Selecionado:* ${shoppingRouteNotes}`;
             }
 
-            btnContinueWhatsApp.href = `https://wa.me/${currentPhone}?text=${encodeURIComponent(message)}`;
+            btnContinueWhatsApp.href = buildWhatsappUrl(message);
             
             btnContinueWhatsApp.onclick = () => {
                 if (activePartner) {
@@ -1494,7 +1504,7 @@ document.addEventListener('DOMContentLoaded', () => {
 *Categoria:* ${tipo}
 *Link Gerado:* ${shareUrl}`;
 
-            const waUrl = `https://wa.me/${currentPhone}?text=${encodeURIComponent(waMessage)}`;
+            const waUrl = buildWhatsappUrl(waMessage);
 
             alert(`✅ Cadastro de parceiro realizado com sucesso, ${nome}!\n\nSeu link exclusivo é: ${shareUrl}\n\nClique em OK para enviar os dados para nossa equipe via WhatsApp.`);
             window.open(waUrl, '_blank');

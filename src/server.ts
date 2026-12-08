@@ -525,6 +525,8 @@ app.get("*", (c) => {
 
   if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
     filePath = path.join(filePath, "index.html");
+  } else if (!fs.existsSync(filePath) && !path.extname(filePath) && fs.existsSync(filePath + ".html")) {
+    filePath = filePath + ".html";
   }
 
   if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
