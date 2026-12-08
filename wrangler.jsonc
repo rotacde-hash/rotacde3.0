@@ -6,23 +6,7 @@
     "enabled": true
   },
   "assets": {
-    "directory": ".",
-    "exclude": [
-      "rotacde3.0",
-      ".git",
-      ".neon",
-      ".env*",
-      "node_modules",
-      "dist",
-      "src",
-      "scripts",
-      "db",
-      "neon.ts",
-      "tsconfig.json",
-      "*.sql",
-      "*.ps1",
-      "pagerule_payload.json"
-    ]
+    "directory": "."
   },
   "compatibility_flags": [
     "nodejs_compat"
